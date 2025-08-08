@@ -33,6 +33,30 @@ app.use(async (ctx, next) => {
     let { filename } = JSON.parse(ctx.request.body);
     fs.unlinkSync(path.join(path.resolve(__dirname, './uploads'), filename));
     ctx.body = { message: '删除成功' };
+  } else if (ctx.url === '/list') {
+    // 读取到对应的文件名以及修改时间
+    // 按照修改时间从旧到新排序
+    // 优化代码, 合并statSync 和 readdirSync
+
+    const getMTime = (filename) => {
+      return fs.statSync(
+        path.join(path.resolve(__dirname, './uploads'), filename)
+      ).mtime;
+    };
+
+    const list = fs.readdirSync(path.resolve(__dirname, './uploads'));
+    list.sort((a, b) => {
+      return getMTime(a) - getMTime(b);
+    });
+    ctx.body = {
+      list: list.map((item) => ({
+        url: 'http://localhost:8080/' + item,
+        filename: item,
+        mtime: fs.statSync(
+          path.join(path.resolve(__dirname, './uploads'), item)
+        ).mtime,
+      })),
+    };
   } else {
     await next();
   }

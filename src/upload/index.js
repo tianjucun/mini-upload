@@ -63,12 +63,14 @@ function Upload({
     if (fileList.length > 0) {
       // 处理文件回显
       // 主要是对于已经上传成功后的文件展示
-      // fileList: 必须包含 { name, url, filename }
+      // fileList: 必须包含 { url, filename }
       // 将 fileList 转成 uploadFiles 格式
       const uploadedFiles = fileList.map((item) => ({
-        key: `${item.name}-${Date.now()}`,
+        key: `${item.filename}-${Date.now()}`,
         ...item,
+        name: item.filename,
         status: 'success',
+        progress: 100,
       }));
       setUploadFiles(uploadedFiles);
     }
@@ -87,7 +89,7 @@ function Upload({
       status: 'uploading',
       progress: 0,
       url: URL.createObjectURL(file),
-      filename: '',
+      filename: file.name,
       originFile: file,
     }));
   };

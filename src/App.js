@@ -4,9 +4,9 @@ import React from 'react';
 function App() {
   return (
     <>
-      <Upload>
+      <Upload.Dragger>
         <h1>上传图片</h1>
-      </Upload>
+      </Upload.Dragger>
     </>
   );
 }

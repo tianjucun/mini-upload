@@ -22,6 +22,10 @@ const uploadImageStyle = {
   aspectRatio: 1 / 1,
 };
 
+const isPromise = (obj) => {
+  return obj && typeof obj.then === 'function';
+};
+
 function Upload({
   children,
   onChange = () => {},
@@ -99,17 +103,35 @@ function Upload({
     }));
   };
 
-  const handleUploadFiles = (files) => {
-    // 过滤已上传的文件
-    const filteredFiles = Array.from(files).filter(beforeUpload);
+  const handleValidFiles = async (files) => {
+    files = Array.from(files);
+    const validFiles = [];
+    for (const file of files) {
+      const beforeUploadResult = beforeUpload(file);
+      if (beforeUploadResult === false) {
+        continue;
+      }
+      await Promise.resolve(beforeUploadResult).then(() => {
+        validFiles.push(file);
+      });
+    }
+    return validFiles;
+  };
 
-    // 生成临时文件
-    const tempUploadFiles = createTempUploadFiles(filteredFiles);
+  const handleUploadFiles = async (files) => {
+    try {
+      const validFiles = await handleValidFiles(files);
 
-    setUploadFiles([...uploadFiles, ...tempUploadFiles]);
+      // 生成临时文件
+      const tempUploadFiles = createTempUploadFiles(validFiles);
 
-    uploadUtilRef.current.setFileList(tempUploadFiles);
-    uploadUtilRef.current.upload();
+      setUploadFiles([...uploadFiles, ...tempUploadFiles]);
+
+      uploadUtilRef.current.setFileList(tempUploadFiles);
+      uploadUtilRef.current.upload();
+    } catch (error) {
+      console.error('上传失败', error);
+    }
   };
 
   const handleChangeFile = (e) => {
@@ -144,6 +166,7 @@ function Upload({
     if (url && url.startsWith('blob')) {
       // 释放临时图片 url
       URL.revokeObjectURL(url);
+      console.log('删除临时图片 url', url);
       return;
     }
   };

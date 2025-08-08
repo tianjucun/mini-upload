@@ -10,7 +10,7 @@ class uploadUtil {
     this.fileList = fileList;
   }
 
-  handleChange(file, status, res) {
+  handleChange(file, status, res = {}) {
     this.onChange({ ...file, status, ...res });
   }
 

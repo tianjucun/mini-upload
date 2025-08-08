@@ -16,9 +16,21 @@ function App() {
       });
   }, []);
 
+  const beforeUpload = (file) => {
+    if (!file.type.includes('png')) {
+      alert(`${file.name} 上传失败, 只能上传png格式`);
+      return false;
+    }
+    return true;
+  };
+
   return (
     <>
-      <Upload.Dragger onChange={handleChange} fileList={imageList}>
+      <Upload.Dragger
+        onChange={handleChange}
+        fileList={imageList}
+        beforeUpload={beforeUpload}
+      >
         <h1>上传图片</h1>
       </Upload.Dragger>
     </>

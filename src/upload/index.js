@@ -27,6 +27,7 @@ function Upload({
   onChange = () => {},
   files = [],
   fileList = [],
+  beforeUpload = () => true,
 } = {}) {
   const fileInputRef = useRef(null);
   const uploadUtilRef = useRef(null);
@@ -38,17 +39,21 @@ function Upload({
       action: 'http://localhost:8080/upload',
       onChange: (file) => {
         console.log('onChange', file);
-        if (file.status === 'success') {
-          setUploadFiles((uploadFiles) =>
-            uploadFiles.map((item) => (item.key === file.key ? file : item))
-          );
-        } else if (file.status === 'uploading') {
-          setUploadFiles((uploadFiles) =>
-            uploadFiles.map((item) => (item.key === file.key ? file : item))
-          );
-        }
+        // if (file.status === 'success') {
+        //   setUploadFiles((uploadFiles) =>
+        //     uploadFiles.map((item) => (item.key === file.key ? file : item))
+        //   );
+        // } else if (file.status === 'uploading') {
+        //   setUploadFiles((uploadFiles) =>
+        //     uploadFiles.map((item) => (item.key === file.key ? file : item))
+        //   );
+        // }
+        setUploadFiles((uploadFiles) =>
+          uploadFiles.map((item) => (item.key === file.key ? file : item))
+        );
         onChange(file);
       },
+      beforeUpload,
     });
   }
 
@@ -95,8 +100,11 @@ function Upload({
   };
 
   const handleUploadFiles = (files) => {
+    // 过滤已上传的文件
+    const filteredFiles = Array.from(files).filter(beforeUpload);
+
     // 生成临时文件
-    const tempUploadFiles = createTempUploadFiles(files);
+    const tempUploadFiles = createTempUploadFiles(filteredFiles);
 
     setUploadFiles([...uploadFiles, ...tempUploadFiles]);
 
@@ -132,8 +140,8 @@ function Upload({
     }
   };
 
-  const handleLoadImage = (url, status) => {
-    if (status === 'uploading') {
+  const handleLoadImage = (url) => {
+    if (url && url.startsWith('blob')) {
       // 释放临时图片 url
       URL.revokeObjectURL(url);
       return;
@@ -157,7 +165,7 @@ function Upload({
                 src={url}
                 alt={name}
               />
-              <span>上传进度: {progress}</span>
+              <p>上传进度: {progress}</p>
               {status === 'success' && (
                 <button onClick={() => handleDelete(index, filename)}>
                   删除

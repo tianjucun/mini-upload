@@ -1,10 +1,13 @@
+import Upload from './upload';
 import React from 'react';
 
 function App() {
   return (
-    <div>
-      <h1>Hello, React!</h1>
-    </div>
+    <>
+      <Upload>
+        <h1>上传图片</h1>
+      </Upload>
+    </>
   );
 }
 
